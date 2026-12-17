@@ -11,7 +11,7 @@
   "host_permissions": ["<all_urls>"],
   "content_scripts": [
     {
-      "matches": ["https://hocusfocus-klas.netlify.app/*", "http://localhost:8787/*"],
+      "matches": ["https://hocusfocus.corrigo.school/*", "https://hocusfocus-klas.netlify.app/*", "http://localhost:8787/*"],
       "js": ["content.js"],
       "run_at": "document_start"
     }

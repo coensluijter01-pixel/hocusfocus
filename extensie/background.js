@@ -5,7 +5,8 @@
 // én in manifest.json (content_scripts.matches), anders werkt de extensie daar niet.
 const API = { api: 'https://ecgbocptsqldbskpsqrw.supabase.co', key: 'sb_publishable_1kOCbU1NxFpaKtQRX2N-LQ_A25O5ZTk' };
 const SITES = {
-  'https://hocusfocus-klas.netlify.app': API,
+  'https://hocusfocus.corrigo.school': API,
+  'https://hocusfocus-klas.netlify.app': API,   // oud adres, stuurt door naar hocusfocus.corrigo.school
   'http://localhost:8787': { api: 'http://localhost:8787', key: 'local' },   // alleen voor testen
 };
 // Hoe lang de vergrendeling blijft zonder bevestiging van de server. Daarna gaat de browser

@@ -9,17 +9,17 @@
   <DefaultLocale>nl-NL</DefaultLocale>
   <DisplayName DefaultValue="HocusFocus" />
   <Description DefaultValue="Zet een HocusFocus-blok op een dia: laat code, timer, snelle check of beurtkiezer live zien en start ze vanuit je presentatie." />
-  <IconUrl DefaultValue="https://hocusfocus-klas.netlify.app/ppt/icon-32.png" />
-  <HighResolutionIconUrl DefaultValue="https://hocusfocus-klas.netlify.app/ppt/icon-64.png" />
-  <SupportUrl DefaultValue="https://hocusfocus-klas.netlify.app/ppt/hulp.html" />
+  <IconUrl DefaultValue="https://hocusfocus.corrigo.school/ppt/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://hocusfocus.corrigo.school/ppt/icon-64.png" />
+  <SupportUrl DefaultValue="https://hocusfocus.corrigo.school/ppt/hulp.html" />
   <AppDomains>
-    <AppDomain>https://hocusfocus-klas.netlify.app</AppDomain>
+    <AppDomain>https://hocusfocus.corrigo.school</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Presentation" />
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://hocusfocus-klas.netlify.app/ppt/blok.html" />
+    <SourceLocation DefaultValue="https://hocusfocus.corrigo.school/ppt/blok.html" />
     <RequestedWidth>720</RequestedWidth>
     <RequestedHeight>405</RequestedHeight>
   </DefaultSettings>
