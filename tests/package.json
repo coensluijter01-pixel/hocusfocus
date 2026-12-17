@@ -2,6 +2,11 @@
   "name": "hocusfocus-tests",
   "private": true,
   "type": "module",
-  "scripts": { "server": "node server.mjs ../site" },
-  "dependencies": { "pg": "^8.13.0" }
+  "scripts": {
+    "server": "node server.mjs ../site"
+  },
+  "dependencies": {
+    "embedded-postgres": "^19.0.0-beta.20",
+    "pg": "^8.23.1"
+  }
 }

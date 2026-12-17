@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "HocusFocus",
   "short_name": "HocusFocus",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Houdt de browser bij de les: zet je docent de vergrendeling aan, dan zijn alleen de websites van de les bereikbaar.",
   "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
   "action": { "default_title": "HocusFocus", "default_popup": "popup.html", "default_icon": { "16": "icon-16.png", "32": "icon-32.png" } },

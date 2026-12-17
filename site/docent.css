@@ -253,3 +253,20 @@
 .chip.small { height: 26px; font-size: 13px; padding: 0 2px 0 10px; }
 .chip.small button { width: 22px; height: 22px; font-size: 14px; }
 .chip.small button svg path { stroke: var(--bg-3); }
+
+/* account en lokalen op deze computer */
+.who .detail { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-inline { border: 0; background: none; padding: 0; font: inherit; color: var(--tint); cursor: pointer; }
+.btn-inline:hover { text-decoration: underline; }
+.mode-row .room-row { flex: 1; }
+.mode-row .claim { align-self: center; margin-right: 12px; white-space: nowrap; }
+
+/* altijd toegestaan */
+.host-add { gap: 8px; }
+.host-add input { flex: 1; min-width: 0; }
+.btn-icon.small.host-del { color: var(--red); }
+.btn-icon.small.host-del svg path { stroke: #fff; }
+
+/* naam van een leerling aanpassen */
+.desk button.name { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; text-align: left; cursor: text; }
+.desk button.name:hover { color: var(--tint); }

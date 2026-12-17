@@ -156,6 +156,8 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
         if (Date.now() - (mem.lastAsk || 0) > 3000) { mem.lastAsk = Date.now(); schedulePing(0); }
       }
       if (Date.now() - (mem.lastPing || 0) > 25000) schedulePing(0);
+      // nieuwe focus: meteen bij de server navragen; die laat de website openen
+      if (m.lock?.focus?.at && m.lock.focus.at !== mem.focusAt) schedulePing(0);
       return reply({ ok: true, locked: locked() });
     }
     reply({ ok: false });
@@ -171,6 +173,32 @@ function stricter(a, b) {
   if (b.frozen && !a.frozen) return false;
   const allowedB = new Set(b.frozen ? [] : b.allowed || []);
   return a.frozen || (a.allowed || []).every(h => allowedB.has(h)) || !b.on;
+}
+
+// ---------- focus: iedereen naar dezelfde website ----------
+// Zet de docent focus aan, dan opent de extensie die website één keer bij de leerling.
+// Alleen op gezag van de server (via ping), en alleen tijdens de les.
+async function openFocus(f) {
+  if (!f?.url || !f.at || !/^https?:\/\//i.test(f.url) || !mem.session || mem.focusAt === f.at) return;
+  if (mem.lock?.frozen || Date.now() - (mem.lastPing || 0) > 70000) return;
+  mem.focusAt = f.at; await save();
+  const base = u => (u || '').split('#')[0].replace(/\/$/, '');
+  const tabs = await chrome.tabs.query({});
+  const same = tabs.find(t => base(t.pendingUrl || t.url) === base(f.url));
+  try {
+    if (same) {
+      await chrome.tabs.update(same.id, { active: true });
+      await chrome.windows.update(same.windowId, { focused: true });
+    } else {
+      await chrome.tabs.create({ url: f.url, active: true });
+    }
+  } catch { return; }
+  // de docent ziet dat de website open is
+  const site = SITES[mem.site];
+  if (site) fetch(`${site.api}/rest/v1/rpc/kf_student_focus_opened`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: site.key },
+    body: JSON.stringify({ p_student: mem.session.student_id, p_token: mem.session.student_token }),
+  }).catch(() => {});
 }
 
 // ---------- teken van leven naar de docent (ook als de pagina dicht is) ----------
@@ -203,6 +231,7 @@ async function ping(session = null, site = null) {
     if (r.removed) { mem.session = null; mem.lock = null; }
     else { mem.lock = r.lock; mem.freshAt = Date.now(); }
     await save(); await applyRules();
+    if (!r.removed) await openFocus(r.lock?.focus);   // pas na de nieuwe regels, anders blokkeert hij zichzelf
     return r;
   } catch {
     await applyRules();                           // geen verbinding: na 15 minuten vanzelf open

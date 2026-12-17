@@ -15,9 +15,11 @@ async def main():
         await tp.goto(B+'/docent.html'); await tp.wait_for_selector('#start:not([hidden])')
         await tp.fill('#new-room-name','2D wiskunde'); await tp.click('text=Maak lokaal')
         await tp.wait_for_selector('.mode-row'); code=(await tp.text_content('#code')).strip()
-        names=['Sanne de Vries','Daan Bakker','Noor El Amrani','Milan Jansen','Lotte Visser','Yusuf Demir','Emma de Boer']
+        typed=['Sanne de Vries','Daan Bakker','Noor El Amrani','Milan Jansen','Lotte Visser','Yusuf Demir','Emma de Boer']
+        # de server houdt alleen de voornaam en de eerste letter van de achternaam over
+        names=['Sanne V.','Daan B.','Noor A.','Milan J.','Lotte V.','Yusuf D.','Emma B.']
         studs=[]
-        for n in names:
+        for n in typed:
             c=await br.new_context(bypass_csp=True, viewport={'width':1180,'height':800}, **opts); sp=await c.new_page()
             sp.on('pageerror', lambda e, n=n: errs.append(n+' '+str(e)))
             await sp.goto(B+'/?code='+code); await sp.fill('#name',n); await sp.click('#join-btn'); await sp.wait_for_selector('text=Je bent binnen'); studs.append(sp)

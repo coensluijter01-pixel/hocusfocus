@@ -89,7 +89,7 @@ $('join-form').addEventListener('submit', async e => {
   try {
     const r = await rpc('kf_join', { p_code: code, p_name: name });
     if (r?.error || !r?.student_id) throw Object.assign(new Error(r?.error || 'onbekende code'), { code: 'P0002' });
-    session = { ...r, name };
+    session = { ...r, name: r.name || name };   // de server maakt de naam netjes (Anna de Vries -> Anna V.)
     store(KEY, session);
     history.replaceState(null, '', location.pathname);
     startLesson();
@@ -98,7 +98,10 @@ $('join-form').addEventListener('submit', async e => {
       err.code === 'P0002' ? 'Deze code bestaat niet. Kijk nog eens op het bord.'
       : err.status === 429 ? 'Te veel pogingen. Wacht een paar minuten en probeer het dan opnieuw.'
       : err.message === 'lokaal op slot' ? 'Dit lokaal is op slot. Vraag je docent om het open te zetten.'
-      : err.message === 'lokaal is vol' ? 'Dit lokaal zit vol.' : err.message;
+      : err.message === 'lokaal is vol' ? 'Dit lokaal zit vol.'
+      : err.message === 'naam niet toegestaan' ? 'Gebruik je eigen voornaam.'
+      : err.message === 'naam bezet' ? 'Er zit al iemand met deze naam in de les. Zet de eerste letter van je achternaam erachter, bijvoorbeeld Sam B.'
+      : err.message;
   } finally { $('join-btn').disabled = false; }
 });
 
@@ -150,6 +153,11 @@ async function poll() {
 
 function render(r) {
   $('room-name').textContent = r.room_name;
+  if (r.name && r.name !== session.name) {           // de docent heeft de naam aangepast
+    session.name = r.name; store(KEY, session); $('me').textContent = r.name;
+  }
+  // tabblad op de achtergrond: in de titel laten zien waar iedereen heen moet
+  document.title = r.focus && !r.focus.opened ? `Ga naar ${r.focus.title} | HocusFocus` : 'HocusFocus';
   $('locked').hidden = !(r.lock?.on && extVersion);
   $('freeze').hidden = !r.frozen;
   $('freeze-sub').textContent = r.freeze_message || 'Je docent wil even je aandacht.';
@@ -221,7 +229,7 @@ function extrasHtml(r) {
   const f = r.focus;
   if (f) parts.push(`
     <section class="xcard focus" aria-label="Focus">
-      <div class="xcard-head">${icon('target')}Iedereen naar</div>
+      <div class="xcard-head">${icon('target')}${f.strict && r.lock?.on && extVersion ? 'Alleen deze website mag nu' : 'Iedereen naar'}</div>
       <div class="focus-row">
         <span class="glyph" style="background:${glyphColor(f.url)}">${esc(f.title.trim()[0]?.toUpperCase() || '?')}</span>
         <span class="grow"><b>${esc(f.title)}</b>${f.title === host(f.url) ? '' : `<span class="host">${esc(host(f.url))}</span>`}</span>

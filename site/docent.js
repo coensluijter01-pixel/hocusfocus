@@ -1,13 +1,18 @@
-import { rpc, store, esc, toast, icon, hydrateIcons, initials, mmss, makeClock, offline, nextDelay } from './api.js';
+import { rpc, store, esc, toast, icon, hydrateIcons, initials, mmss, makeClock, offline, nextDelay, useAuth } from './api.js';
+import * as auth from './auth.js';
+import { PAKKETTEN } from './pakketten.js';
 
 hydrateIcons();
+useAuth(auth.accessToken);
 
 const $ = id => document.getElementById(id);
 const ROOMS = 'hocusfocus.rooms';
 const CURRENT = 'hocusfocus.current';
 const SIGNAL_LABEL = { groen: 'Snap het', oranje: 'Twijfel', rood: 'Hulp nodig' };
 
-let rooms = store(ROOMS) || [];          // [{ id, token, code, name }]
+let rooms = store(ROOMS) || [];          // lokalen op deze computer: [{ id, token, code, name }]
+let mine = [];                           // lokalen in het account van de ingelogde docent: [{ id, code, name }]
+const focusPrefs = store('hocusfocus.focus') || { strict: false };
 let room = null;                         // het open lokaal uit `rooms`
 let state = null;                        // laatste antwoord van kf_teacher_state
 let timer = null;
@@ -15,7 +20,7 @@ let editing = null;                      // lesstand die in de sheet open staat
 let filter = 'all';
 let boardKey = null;
 
-const call = (fn, args = {}) => rpc(fn, { p_room: room.id, p_token: room.token, ...args });
+const call = (fn, args = {}) => rpc(fn, { p_room: room.id, p_token: room.token || null, ...args });
 const saveRooms = () => store(ROOMS, rooms);
 const act = (fn, args) => call(fn, args).catch(err => { toast(err.message, 'info'); throw err; });
 
@@ -29,25 +34,94 @@ const act = (fn, args) => call(fn, args).catch(err => { toast(err.message, 'info
   history.replaceState(null, '', location.pathname);
 })();
 
+// ---------- account ----------
+// Alle lokalen die de docent kan openen: die uit het account (eventueel met token van deze
+// computer erbij) en die alleen op deze computer staan.
+function allRooms() {
+  const ids = new Set(mine.map(r => r.id));
+  return [...mine.map(r => ({ ...r, token: rooms.find(x => x.id === r.id)?.token || null, owned: true })),
+          ...rooms.filter(r => !ids.has(r.id))];
+}
+async function loadMine() {
+  if (!auth.user()) { mine = []; return; }
+  try { mine = await rpc('kf_my_rooms'); }
+  catch (err) { if (!auth.user() || err.status === 401 || err.status === 403) { auth.forget(); mine = []; } }
+}
+let providerList = null;
+async function renderAccount() {
+  providerList ??= await auth.providers();
+  const u = auth.user();
+  $('account-section').hidden = !u && !providerList.length;
+  if (u) {
+    $('account').innerHTML = `
+      <div class="cell">
+        <span class="tile" style="background:var(--blue)">${icon('person')}</span>
+        <span class="grow who"><span>${esc(u.name || u.email)}</span>${u.name && u.email ? `<span class="detail">${esc(u.email)}</span>` : ''}</span>
+        <button class="btn-plain" type="button" id="sign-out">Log uit</button>
+      </div>`;
+    $('account-footer').innerHTML = 'Je lokalen en lesstanden staan op elke computer klaar als je inlogt. <button class="btn-inline" type="button" id="delete-account">Verwijder account</button>';
+  } else {
+    $('account').innerHTML = providerList.map(p => `
+      <button class="cell tint" type="button" data-login="${p}">${icon('person', 'cell-glyph')}Log in met ${auth.PROVIDERS[p]}</button>`).join('');
+    $('account-footer').textContent = 'Met een account staan je lokalen en lesstanden op elke computer klaar. HocusFocus bewaart dan alleen je naam en e-mailadres. Zonder account werkt alles ook, met een docentlink.';
+  }
+}
+async function claim(list) {
+  try {
+    const n = await rpc('kf_claim_rooms', { p_rooms: list.map(r => ({ id: r.id, token: r.token })) });
+    await loadMine();
+    if (!n) toast('Dat lokaal hoort al bij een ander account', 'info');
+    else toast(n === 1 ? 'Lokaal staat in je account' : `${n} lokalen staan in je account`, 'person');
+  } catch (err) { toast(err.message, 'info'); }
+}
+
 // ---------- lokalen ----------
-function showStart(msg = '') {
-  clearTimeout(timer); room = null; state = null; boardKey = null;
-  $('dash').hidden = true; $('start').hidden = false;
-  $('start-error').textContent = msg;
-  $('rooms-section').hidden = !rooms.length;
-  $('rooms').innerHTML = rooms.map(r => `
+const roomRow = r => `
     <button class="cell room-row" type="button" data-id="${esc(r.id)}">
       <span class="grow">${esc(r.name)}</span>
       <span class="code">${esc(r.code)}</span>
       ${icon('chevron', 'chev')}
-    </button>`).join('');
+    </button>`;
+
+function showStart(msg = '') {
+  clearTimeout(timer); room = null; state = null; boardKey = null;
+  $('dash').hidden = true; $('start').hidden = false;
+  $('start-error').textContent = msg;
+  const u = auth.user();
+  const ids = new Set(mine.map(r => r.id));
+  const list = u ? allRooms().filter(r => r.owned) : rooms;
+  const local = u ? rooms.filter(r => !ids.has(r.id)) : [];
+  $('rooms-head').hidden = !u;
+  $('rooms-section').hidden = !list.length && !u;
+  $('rooms').innerHTML = list.length ? list.map(roomRow).join('')
+    : '<div class="cell secondary">Nog geen lokalen in je account</div>';
+  $('local-section').hidden = !local.length;
+  $('local-rooms').innerHTML = local.map(r => `
+    <div class="mode-row">${roomRow(r)}<button class="btn-tinted claim" type="button" data-claim="${esc(r.id)}">Zet in account</button></div>`).join('');
+  renderAccount();
   document.title = 'Lokalen | HocusFocus';
-  if (!rooms.length) $('new-room-name').focus();
+  if (!allRooms().length) $('new-room-name').focus();
 }
 
-$('rooms').addEventListener('click', e => {
+$('start').addEventListener('click', async e => {
   const b = e.target.closest('.room-row');
-  if (b) openRoom(rooms.find(r => r.id === b.dataset.id));
+  if (b) return openRoom(allRooms().find(r => r.id === b.dataset.id));
+  const c = e.target.closest('[data-claim]');
+  if (c) { await claim(rooms.filter(r => r.id === c.dataset.claim)); return showStart(); }
+  const l = e.target.closest('[data-login]');
+  if (l) return auth.signIn(l.dataset.login);
+  if (e.target.closest('#sign-out')) {
+    await auth.signOut(); mine = []; store(CURRENT, null);
+    toast('Uitgelogd', 'person'); return showStart();
+  }
+  if (e.target.closest('#delete-account')) {
+    if (!confirm('Account verwijderen? Al je lokalen met hun lesstanden worden ook verwijderd, en hun codes werken niet meer. Dit kun je niet ongedaan maken.')) return;
+    try { await rpc('kf_delete_account'); } catch (err) { return toast(err.message, 'info'); }
+    const gone = new Set(mine.map(r => r.id));
+    rooms = rooms.filter(r => !gone.has(r.id)); saveRooms();
+    auth.forget(); mine = []; store(CURRENT, null);
+    toast('Account verwijderd', 'trash'); return showStart();
+  }
 });
 
 $('new-room').addEventListener('submit', async e => {
@@ -57,6 +131,7 @@ $('new-room').addEventListener('submit', async e => {
     const r = await rpc('kf_create_room', { p_name: name });
     const entry = { id: r.room_id, token: r.teacher_token, code: r.code, name: name || 'Mijn lokaal' };
     rooms.push(entry); saveRooms();
+    if (auth.user()) mine.push({ id: entry.id, code: entry.code, name: entry.name });
     $('new-room-name').value = '';
     openRoom(entry);
   } catch (err) { $('start-error').textContent = err.status === 429 ? 'Je hebt net heel veel lokalen gemaakt. Probeer het over een uur opnieuw.' : err.message; }
@@ -85,7 +160,12 @@ async function refresh() {
     render();
   } catch (err) {
     if (err.status === 403 || /geen toegang/.test(err.message)) {
-      rooms = rooms.filter(x => x.id !== room.id); saveRooms(); store(CURRENT, null);
+      store(CURRENT, null);
+      if (!room.token) {                             // lokaal uit het account
+        await loadMine();
+        return showStart(auth.user() ? 'Dit lokaal bestaat niet meer.' : 'Log opnieuw in om dit lokaal te openen.');
+      }
+      rooms = rooms.filter(x => x.id !== room.id); saveRooms();
       return showStart('Dit lokaal bestaat niet meer, of de docentlink klopt niet.');
     }
     fails++; if (fails >= 2) offline(true);
@@ -101,7 +181,13 @@ function kind(s) {
 
 function render() {
   const r = state.room;
-  if (room.code !== r.code || room.name !== r.name) { room.code = r.code; room.name = r.name; saveRooms(); }
+  if (room.code !== r.code || room.name !== r.name) {
+    room.code = r.code; room.name = r.name;
+    for (const x of [...rooms, ...mine]) if (x.id === r.id) { x.code = r.code; x.name = r.name; }
+    saveRooms();
+  }
+  $('claim-room').hidden = !(auth.user() && !r.owned && room.token);
+  $('tool-hosts-detail').textContent = r.extra_hosts?.length ? `${r.extra_hosts.length}` : '';
   $('code').textContent = r.code;
   if (document.activeElement !== $('room-name')) $('room-name').value = r.name;
   document.title = `${r.name} | HocusFocus`;
@@ -239,7 +325,7 @@ function renderLive(people) {
             <button class="btn-tinted" type="button" data-host-allow="${esc(b.host)}">Toestaan</button>
             <button class="btn-icon small" type="button" data-host-dismiss="${esc(b.host)}" aria-label="Verberg ${esc(b.host)}" title="Verbergen">${icon('xfill')}</button>
           </div>`).join('')}
-        ${extraHosts.length ? `<p class="subhead secondary extra">Ook toegestaan: ${extraHosts.map(h => `<span class="chip small">${esc(h)}<button type="button" data-host-remove="${esc(h)}" aria-label="Haal ${esc(h)} weg">${icon('xfill')}</button></span>`).join(' ')}</p>` : ''}
+        ${extraHosts.length ? `<p class="subhead secondary extra"><button class="btn-inline" type="button" data-hosts-open>${extraHosts.length} website${extraHosts.length === 1 ? '' : 's'} altijd toegestaan</button></p>` : ''}
       </div>` : '';
   if (activeCfg || f || hostsBlock) {
     const here = people.filter(x => x.kind !== 'off');
@@ -247,7 +333,7 @@ function renderLive(people) {
     const focusBlock = f ? `
       <div class="focus-now">
         <span class="tile" style="background:var(--indigo)">${icon('target')}</span>
-        <span class="grow"><b>Iedereen naar ${esc(f.title)}</b><span class="subhead secondary num">${opened} van ${here.length} geopend</span></span>
+        <span class="grow"><b>Iedereen naar ${esc(f.title)}</b><span class="subhead secondary num">${opened} van ${here.length} geopend${f.strict ? ' · alleen deze website' : ''}</span></span>
         <button class="btn-tinted" data-focus="stop">Stop focus</button>
       </div>` : '';
     const chips = activeCfg ? `
@@ -362,6 +448,7 @@ function renderLive(people) {
 $('live').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b || b.closest('[data-add-link]')) return;   // toevoegknop loopt via submit
+  if (b.dataset.hostsOpen !== undefined) return openHosts();
   const activeCfg = state.configs.find(c => c.id === state.room.active_config_id);
   try {
     if (b.dataset.focus === 'stop') await act('kf_set_focus', { p_title: null, p_url: null });
@@ -371,7 +458,7 @@ $('live').addEventListener('click', async e => {
     if (b.dataset.focusLink && activeCfg) {
       const l = activeCfg.links[Number(b.dataset.focusLink)];
       if (state.focus?.url === l.url) await act('kf_set_focus', { p_title: null, p_url: null });
-      else { await act('kf_set_focus', { p_title: l.title, p_url: l.url }); toast(`Iedereen naar ${l.title}`, 'target'); }
+      else { await act('kf_set_focus', { p_title: l.title, p_url: l.url, p_strict: focusPrefs.strict }); toast(`Iedereen naar ${l.title}`, 'target'); }
     }
     if (b.dataset.removeLink && activeCfg) {
       const links = activeCfg.links.filter((_, i) => i !== Number(b.dataset.removeLink));
@@ -492,7 +579,7 @@ function desk(s) {
   return `<div class="desk ${s.kind}${flash.has(s.id) ? ' flash' : ''}">
     <span class="avatar">${esc(initials(s.name))}<span class="dot"></span></span>
     <span class="grow">
-      <span class="name" title="${esc(s.name)}">${esc(s.name)}</span>
+      <button class="name" type="button" data-rename="${s.id}" title="Naam aanpassen">${esc(s.name)}</button>
       <span class="state num">${label}</span>
     </span>
     <span class="marks">${marks}</span>
@@ -558,6 +645,15 @@ $('room-name').addEventListener('keydown', e => { if (e.key === 'Enter') e.targe
 $('desks').addEventListener('click', async e => {
   if (e.target.closest('[data-bigcode]')) return showBigCode();
   if (e.target.closest('[data-share]')) return shareStudentLink();
+  const rn = e.target.closest('[data-rename]');
+  if (rn) {
+    const s = state.students.find(x => x.id === rn.dataset.rename);
+    const name = prompt(`Nieuwe naam voor ${s.name}`, s.name);
+    if (!name || name.trim() === s.name) return;
+    try { const v = await call('kf_rename_student', { p_student: s.id, p_name: name }); toast(`De naam is nu ${v}`, 'pencil'); }
+    catch (err) { toast(err.message === 'naam niet toegestaan' ? 'Die naam kan niet. Gebruik een voornaam.' : err.message, 'info'); }
+    return refresh();
+  }
   const k = e.target.closest('[data-kick]');
   if (!k) return;
   const s = state.students.find(x => x.id === k.dataset.kick);
@@ -645,7 +741,19 @@ $('tool-focus').addEventListener('click', () => {
   $('focus-quick').innerHTML = (state.focus ? `<button class="cell destructive" type="button" data-q="stop">Stop focus op ${esc(state.focus.title)}</button>` : '')
     + links.map((l, i) => `<button class="cell" type="button" data-q="${i}"><span class="grow">${esc(l.title)}</span><span class="detail">${esc(l.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 30))}</span></button>`).join('');
   $('focus-url').value = ''; $('focus-title').value = '';
+  $('focus-strict').checked = state.focus ? !!state.focus.strict : focusPrefs.strict;
   $('focus-dlg').showModal();
+});
+$('focus-strict').addEventListener('change', async e => {
+  focusPrefs.strict = e.target.checked; store('hocusfocus.focus', focusPrefs);
+  const f = state.focus;
+  if (!f) return;
+  // loopt er al een focus: meteen aanpassen
+  try {
+    await act('kf_set_focus', { p_title: f.title, p_url: f.url, p_strict: focusPrefs.strict });
+    toast(focusPrefs.strict ? `Alleen ${f.title} mag nu` : 'Ook de andere websites mogen weer', 'target');
+  } catch { /* al gemeld */ }
+  refresh();
 });
 $('focus-quick').addEventListener('click', async e => {
   const b = e.target.closest('[data-q]');
@@ -654,7 +762,7 @@ $('focus-quick').addEventListener('click', async e => {
     if (b.dataset.q === 'stop') await act('kf_set_focus', { p_title: null, p_url: null });
     else {
       const l = state.configs.find(c => c.id === state.room.active_config_id).links[Number(b.dataset.q)];
-      await act('kf_set_focus', { p_title: l.title, p_url: l.url }); toast(`Iedereen naar ${l.title}`, 'target');
+      await act('kf_set_focus', { p_title: l.title, p_url: l.url, p_strict: focusPrefs.strict }); toast(`Iedereen naar ${l.title}`, 'target');
     }
     $('focus-dlg').close();
   } catch { /* al gemeld */ }
@@ -665,7 +773,7 @@ $('focus-form').addEventListener('submit', async e => {
   const url = $('focus-url').value.trim();
   if (!url) { $('focus-url').focus(); toast('Vul een adres in', 'info'); return; }
   try {
-    await act('kf_set_focus', { p_title: $('focus-title').value.trim(), p_url: url });
+    await act('kf_set_focus', { p_title: $('focus-title').value.trim(), p_url: url, p_strict: focusPrefs.strict });
     $('focus-dlg').close(); toast('Focus gestart', 'target');
   } catch { /* al gemeld */ }
   refresh();
@@ -705,10 +813,21 @@ document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeM
 
 $('copy-teacher').addEventListener('click', async () => {
   closeMenu();
+  if (!room.token) {
+    // lokaal uit het account zonder docentlink op deze computer: nieuwe maken
+    if (!confirm('Er wordt een nieuwe docentlink gemaakt. Oude docentlinks van dit lokaal werken daarna niet meer. Doorgaan?')) return;
+    try { room.token = await act('kf_new_teacher_token'); } catch { return; }
+    rooms = rooms.filter(x => x.id !== room.id).concat({ id: room.id, token: room.token, code: room.code, name: room.name }); saveRooms();
+  }
   const p = new URLSearchParams({ r: room.id, t: room.token, c: room.code, n: room.name });
   const url = `${location.origin}${location.pathname}#${p}`;
   try { await navigator.clipboard.writeText(url); toast('Docentlink gekopieerd', 'copy'); }
   catch { prompt('Kopieer deze link. Deel hem niet met leerlingen.', url); }
+});
+
+$('claim-room').addEventListener('click', async () => {
+  closeMenu();
+  await claim([room]); refresh();
 });
 
 $('new-lesson').addEventListener('click', async () => {
@@ -725,6 +844,7 @@ $('delete-room').addEventListener('click', async () => {
   if (!confirm(`Lokaal "${room.name}" verwijderen? De code werkt daarna niet meer. Dit kun je niet ongedaan maken.`)) return;
   try { await call('kf_delete_room'); } catch (err) { return toast(err.message, 'info'); }
   rooms = rooms.filter(x => x.id !== room.id); saveRooms(); store(CURRENT, null);
+  mine = mine.filter(x => x.id !== room.id);
   showStart(); toast('Lokaal verwijderd', 'trash');
 });
 
@@ -805,7 +925,7 @@ function openEditor(c) {
   $('m-instruction').value = c?.instruction || '';
   $('m-links').replaceChildren(...(c?.links?.length ? c.links : [{ title: '', url: '' }]).map(linkRow));
   $('m-delete-section').hidden = !c;
-  const others = rooms.filter(r => r.id !== room.id);
+  const others = allRooms().filter(r => r.id !== room.id);
   $('m-copy-section').hidden = !c || !others.length;
   $('m-copy').innerHTML = others.map(r => `
     <button class="cell" type="button" data-copy="${esc(r.id)}"><span class="grow">${esc(r.name)}</span><span class="detail">Kopieer</span></button>`).join('');
@@ -830,7 +950,7 @@ async function loadImports(others) {
 $('m-copy').addEventListener('click', async e => {
   const b = e.target.closest('[data-copy]');
   if (!b || !editing) return;
-  const target = rooms.find(r => r.id === b.dataset.copy);
+  const target = allRooms().find(r => r.id === b.dataset.copy);
   try {
     await rpc('kf_save_config', { p_room: target.id, p_token: target.token, p_config: null,
       p_name: $('m-name').value.trim() || editing.name, p_instruction: $('m-instruction').value.trim(),
@@ -873,7 +993,57 @@ $('m-delete').addEventListener('click', async () => {
   $('mode-dlg').close(); toast('Lesstand verwijderd', 'trash'); refresh();
 });
 
+// ---------- altijd toegestaan ----------
+const packOn = (p, list) => p.hosts.every(h => list.includes(h));
+function renderHosts() {
+  const list = state.room.extra_hosts || [];
+  const inPack = new Set(PAKKETTEN.filter(p => packOn(p, list)).flatMap(p => p.hosts));
+  $('hosts-list').innerHTML = list.filter(h => !inPack.has(h)).map(h => `
+    <div class="cell"><span class="grow">${esc(h)}</span>
+      <button class="btn-icon small host-del" type="button" data-host-del="${esc(h)}" aria-label="Haal ${esc(h)} weg">${icon('minusfill')}</button></div>`).join('');
+  $('hosts-packs').innerHTML = PAKKETTEN.map(p => `
+    <label class="cell">
+      <span class="grow who"><span>${esc(p.name)}</span><span class="detail">${esc(p.detail || p.hosts.join(', '))}</span></span>
+      <span class="switch"><input type="checkbox" role="switch" data-pack="${p.id}"${packOn(p, list) ? ' checked' : ''}><span></span></span>
+    </label>`).join('');
+  $('hosts-count').textContent = `${list.length} van 80. Een website geldt ook voor alles eronder: magister.net staat ook jouwschool.magister.net toe.`;
+}
+function openHosts() { renderHosts(); $('hosts-dlg').showModal(); }
+async function setHosts(list) {
+  try { state.room.extra_hosts = await act('kf_hosts_set', { p_hosts: list }); } catch { /* al gemeld */ }
+  renderHosts(); refresh();
+}
+$('tool-hosts').addEventListener('click', openHosts);
+$('hosts-packs').addEventListener('change', e => {
+  const p = PAKKETTEN.find(x => x.id === e.target.dataset.pack);
+  if (!p) return;
+  const list = state.room.extra_hosts || [];
+  if (e.target.checked) return setHosts([...list, ...p.hosts]);
+  // uitzetten: adressen die ook bij een ander aanstaand pakket horen blijven staan
+  const keep = new Set(PAKKETTEN.filter(x => x !== p && packOn(x, list)).flatMap(x => x.hosts));
+  setHosts(list.filter(h => !p.hosts.includes(h) || keep.has(h)));
+});
+$('hosts-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-host-del]');
+  if (b) setHosts((state.room.extra_hosts || []).filter(h => h !== b.dataset.hostDel));
+});
+$('hosts-add').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('hosts-input').value.trim();
+  if (!v) return;
+  const before = (state.room.extra_hosts || []).length;
+  await setHosts([...(state.room.extra_hosts || []), v]);
+  if (state.room.extra_hosts.length > before) { $('hosts-input').value = ''; toast(`${state.room.extra_hosts.at(-1)} mag altijd`, 'check'); }
+  else toast('Dit is geen geldige website, of hij staat er al', 'info');
+});
+
 // ---------- start ----------
 const params = new URLSearchParams(location.search);
-const current = rooms.find(r => r.id === store(CURRENT));
-if (current && !params.has('lokalen')) openRoom(current); else showStart();
+const loginResult = await auth.handleRedirect();       // terug van Microsoft of Google?
+await loadMine();
+const current = allRooms().find(r => r.id === store(CURRENT));
+if (loginResult === null && current && !params.has('lokalen')) openRoom(current);
+else {
+  showStart(loginResult || '');
+  if (loginResult === '' && auth.user()) toast(`Ingelogd als ${auth.user().name || auth.user().email}`, 'person');
+}

@@ -1,10 +1,14 @@
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 (ROOT / 'tests' / 'shots').mkdir(exist_ok=True)
-import asyncio, tempfile, subprocess
+import asyncio, tempfile, subprocess, os  # HF_CHANNEL=msedge als Chromium niet mag starten (Windows)
 from playwright.async_api import async_playwright
 B='http://localhost:8787'; EXT=str(ROOT / 'extensie'); S=str(ROOT / 'tests' / 'shots') + '/ext2_'
-def sql(q): return subprocess.run(['psql','-h','/tmp','-p','5544','-U','postgres','-tAc',q],capture_output=True,text=True).stdout.strip()
+import shutil
+def sql(q):
+    # psql als dat er is (Linux), anders sql.mjs (bijvoorbeeld Windows met pg-up.mjs)
+    cmd = ['psql','-h','/tmp','-p','5544','-U','postgres','-tAc',q] if shutil.which('psql') else ['node', str(ROOT / 'tests' / 'sql.mjs'), q]
+    return subprocess.run(cmd,capture_output=True,text=True,encoding='utf-8').stdout.strip()
 async def visit(ctx, url):
     t=await ctx.new_page()
     try: await t.goto(url, timeout=6000)
@@ -23,7 +27,7 @@ async def main():
         await tp.goto(B+'/docent.html'); await tp.fill('#new-room-name','Start'); await tp.click('text=Maak lokaal'); await tp.wait_for_selector('.mode-row')
         codeA=await make_room(tp,'Lokaal A','example.com')
         await tp.click('label:has(#lock-toggle) .switch')
-        sc=await p.chromium.launch_persistent_context(tempfile.mkdtemp(), channel='chromium', headless=True, args=[f'--disable-extensions-except={EXT}', f'--load-extension={EXT}'])
+        sc=await p.chromium.launch_persistent_context(tempfile.mkdtemp(), channel=os.environ.get('HF_CHANNEL', 'chromium'), headless=True, args=[f'--disable-extensions-except={EXT}', f'--load-extension={EXT}'])
         sw=sc.service_workers[0] if sc.service_workers else await sc.wait_for_event('serviceworker', timeout=10000)
         sp=sc.pages[0]; sp.on('pageerror', lambda e: errs.append('S '+str(e)))
         await sp.goto(B+'/?code='+codeA); await sp.fill('#name','Sanne'); await sp.click('#join-btn'); await sp.wait_for_selector('#locked:not([hidden])', timeout=8000)

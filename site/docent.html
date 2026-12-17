@@ -20,8 +20,20 @@
     <h1 class="large-title">Lokalen</h1>
     <p class="secondary rooms-sub">Elk lokaal heeft een vaste code. Leerlingen gebruiken die elke les opnieuw.</p>
 
+    <section class="section" id="account-section" hidden>
+      <div class="group" id="account"></div>
+      <p class="group-footer" id="account-footer"></p>
+    </section>
+
     <section class="section" id="rooms-section">
+      <h2 class="group-header" id="rooms-head" hidden>Mijn lokalen</h2>
       <div class="group" id="rooms"></div>
+    </section>
+
+    <section class="section" id="local-section" hidden>
+      <h2 class="group-header">Alleen op deze computer</h2>
+      <div class="group" id="local-rooms"></div>
+      <p class="group-footer">Zet ze in je account, dan staan ze ook op je andere computers klaar. Doe dit alleen met je eigen lokalen.</p>
     </section>
 
     <section class="section">
@@ -50,6 +62,7 @@
       <div class="menu" id="more-menu" role="menu" hidden>
         <button type="button" role="menuitem" id="open-board">Bordpagina en PowerPoint<i data-icon="display"></i></button>
         <button type="button" role="menuitem" id="copy-teacher">Kopieer docentlink<i data-icon="copy"></i></button>
+        <button type="button" role="menuitem" id="claim-room" hidden>Zet in mijn account<i data-icon="person"></i></button>
         <button type="button" role="menuitem" id="new-lesson">Nieuwe les (alles wissen)<i data-icon="people"></i></button>
         <hr>
         <button type="button" role="menuitem" class="destructive" id="delete-room">Verwijder lokaal<i data-icon="trash"></i></button>
@@ -96,6 +109,7 @@
             <span class="grow">Vergrendel browsers</span>
             <span class="switch"><input type="checkbox" id="lock-toggle" role="switch"><span></span></span>
           </label>
+          <button class="cell" type="button" id="tool-hosts"><span class="tile" style="background:var(--green)"><i data-icon="check"></i></span><span class="grow">Altijd toegestaan</span><span class="detail num" id="tool-hosts-detail"></span><i data-icon="chevron" class="chev"></i></button>
           <label class="cell">
             <span class="tile" style="background:var(--gray)"><i data-icon="lock"></i></span>
             <span class="grow">Lokaal op slot</span>
@@ -278,7 +292,16 @@
       <button class="btn-plain bold" type="submit">Start</button>
     </div>
     <div class="sheet-body">
-      <p class="sheet-lead">Iedereen krijgt bovenaan het scherm één grote knop naar deze website. Jij ziet wie hem geopend heeft.</p>
+      <p class="sheet-lead">Iedereen krijgt bovenaan het scherm één grote knop naar deze website. Bij leerlingen met de extensie gaat hij vanzelf open. Jij ziet wie hem geopend heeft.</p>
+      <section class="section">
+        <div class="group">
+          <label class="cell">
+            <span class="grow">Alleen deze website</span>
+            <span class="switch"><input type="checkbox" id="focus-strict" role="switch"><span></span></span>
+          </label>
+        </div>
+        <p class="group-footer">Zijn de browsers vergrendeld, dan kunnen leerlingen tijdens de focus alleen deze website en de websites die altijd mogen openen. Niet de andere websites van de lesstand.</p>
+      </section>
       <section class="section" id="focus-quick-section" hidden>
         <h2 class="group-header">Uit de actieve lesstand</h2>
         <div class="group" id="focus-quick"></div>
@@ -292,6 +315,34 @@
       </section>
     </div>
   </form>
+</dialog>
+
+<!-- Altijd toegestaan -->
+<dialog class="sheet" id="hosts-dlg" aria-labelledby="hosts-dlg-title">
+  <div class="sheet-bar">
+    <span></span>
+    <span class="title" id="hosts-dlg-title">Altijd toegestaan</span>
+    <button class="btn-plain bold" type="button" data-close>Gereed</button>
+  </div>
+  <div class="sheet-body">
+    <p class="sheet-lead">Deze websites kunnen leerlingen altijd openen als de browsers vergrendeld zijn, welke lesstand er ook aan staat. Behalve als je de schermen bevriest.</p>
+    <section class="section">
+      <h2 class="group-header">Eigen websites</h2>
+      <div class="group">
+        <div id="hosts-list" style="display:contents"></div>
+        <form class="cell host-add" id="hosts-add" novalidate>
+          <input type="text" id="hosts-input" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="www.voorbeeld.nl" aria-label="Website die altijd mag">
+          <button class="btn-plain bold" type="submit">Voeg toe</button>
+        </form>
+      </div>
+      <p class="group-footer" id="hosts-count">Een website geldt ook voor alles eronder: magister.net staat ook jouwschool.magister.net toe.</p>
+    </section>
+    <section class="section">
+      <h2 class="group-header">Pakketten</h2>
+      <div class="group" id="hosts-packs"></div>
+      <p class="group-footer">Een pakket zet de adressen erin die leerlingen nodig hebben. Inlogpagina's van Microsoft, Google en Entree mogen altijd. Wordt er toch iets tegengehouden, dan zie je dat in het lokaal en kun je het met één klik toestaan.</p>
+    </section>
+  </div>
 </dialog>
 
 <!-- Groepjes -->

@@ -5,9 +5,16 @@ export class ApiError extends Error {
   constructor(message, status, code) { super(message); this.status = status; this.code = code; }
 }
 
+// De docentpagina zet hier een functie die het toegangstoken van de ingelogde docent geeft.
+// Leerling- en bordpagina laten dit leeg: die roepen alles anoniem aan.
+let authToken = null;
+export function useAuth(getToken) { authToken = getToken; }
+
 export async function rpc(fn, args = {}, { keepalive = false } = {}) {
   const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY };
   if (SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+  const token = authToken ? await authToken() : null;
+  if (token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
     res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
