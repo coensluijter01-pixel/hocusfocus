@@ -30,18 +30,20 @@ Gratis hulpmiddel voor rust en focus in de digitale les, gemaakt voor gebruik in
   - `csp_check`: beveiligingsregels.
 
 ## Live
-- Site: https://hocusfocus-klas.netlify.app (Netlify, handmatige uitrol door de map te slepen).
+- Site: https://hocusfocus-klas.netlify.app (Netlify-site `hocusfocus-klas`, id `fe5e5a67-9ac2-469f-b117-c3c532822e82`).
+  - Uitrollen zonder build, vanuit de repository: `netlify deploy --prod --no-build --dir site --site fe5e5a67-9ac2-469f-b117-c3c532822e82`.
 - Database: Supabase-project `ecgbocptsqldbskpsqrw` (Frankfurt, gratis plan, organisatie los van Corrigo).
-- Op 17 december stond **versie 5** live (migraties tot en met 005, extensie 1.0.0).
-- **Versie 6 is klaar maar nog niet live**: migratie 006, de site (leerlinglink, tegengehouden websites toestaan) en extensie 1.1.0 (ontgrendelt na de les, neemt een nieuw lokaal over, meldt tegengehouden hosts).
-- Na migratie 006 moet dit 45 opleveren: `select count(*) from pg_proc where proname like 'kf_%'`.
+  - De Supabase-koppeling van claude.ai heeft geen toegang tot deze organisatie. Migraties lopen via de Supabase CLI of de Management API (`POST /v1/projects/ecgbocptsqldbskpsqrw/database/query`) met het CLI-token.
+- Code: https://github.com/coensluijter01-pixel/hocusfocus.
+- Sinds 17 december staat **versie 6** live:
+  - migraties 001 tot en met 006 (er zijn 45 `kf_`-functies: `select count(*) from pg_proc where proname like 'kf_%'`);
+  - de site met de leerlinglink en het toestaan van tegengehouden websites.
+- Extensie 1.1.0 (ontgrendelt na de les, neemt een nieuw lokaal over, meldt tegengehouden hosts) is klaar maar nog niet gepubliceerd. De database ondersteunt 1.0.0 en 1.1.0 allebei.
 
 ## Volgende stappen (fase 1, zie de routekaart in het claude.ai-project "HocusFocus")
-1. Deze repository op GitHub zetten (privé, `coensluijter01-pixel/hocusfocus`).
-2. GitHub Actions:
+1. GitHub Actions:
    - de tests draaien bij elke push;
    - een geplande actie die elke drie dagen `kf_ping` aanroept, zodat het gratis Supabase-project niet pauzeert.
-3. Netlify koppelen aan de repository (map `site/`) in plaats van slepen.
-4. Migratie 006 en versie 6 live zetten.
-5. Docenten laten inloggen met Microsoft en Google via Supabase Auth, met de docentlinks als overgang. Entree volgt in fase 2.
-6. De extensie publiceren in Edge Add-ons en de Chrome Web Store (niet vermeld).
+2. Netlify koppelen aan de repository (map `site/`) in plaats van handmatig uitrollen.
+3. Docenten laten inloggen met Microsoft en Google via Supabase Auth, met de docentlinks als overgang. Entree volgt in fase 2.
+4. De extensie publiceren in Edge Add-ons en de Chrome Web Store (niet vermeld).
