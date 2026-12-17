@@ -426,4 +426,6 @@ grant execute on function
   public.kf_rename_student(uuid, text, uuid, text), public.kf_hosts_set(uuid, text, text[]),
   public.kf_set_focus(uuid, text, text, text, boolean), public.kf_new_teacher_token(uuid, text)
 to anon, authenticated;
+-- Supabase geeft nieuwe functies standaard ook aan anon: alleen ingelogde docenten
+revoke all on function public.kf_my_rooms(), public.kf_claim_rooms(jsonb), public.kf_delete_account() from anon;
 grant execute on function public.kf_my_rooms(), public.kf_claim_rooms(jsonb), public.kf_delete_account() to authenticated;
