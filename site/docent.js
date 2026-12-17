@@ -729,7 +729,7 @@ $('delete-room').addEventListener('click', async () => {
 });
 
 // ---------- bordpagina ----------
-function boardUrl(key) { return `${location.origin}${location.pathname.replace(/docent\.html$/, '')}bord.html#${key}`; }
+function boardUrl(key) { return `${location.origin}${location.pathname.replace(/docent(\.html)?$/, '')}bord.html#${key}`; }
 async function loadBoard(fresh = false) {
   boardKey = await act('kf_board_key', { p_new: fresh });
   $('board-url').textContent = boardUrl(boardKey);
@@ -765,7 +765,7 @@ $('share-student').addEventListener('click', shareStudentLink);
 $('big-share').addEventListener('click', shareStudentLink);
 
 // ---------- code op het bord ----------
-function joinUrl() { return `${location.origin}${location.pathname.replace(/docent\.html$/, '')}?code=${room.code}`; }
+function joinUrl() { return `${location.origin}${location.pathname.replace(/docent(\.html)?$/, '')}?code=${room.code}`; }
 
 function showBigCode() {
   $('big-host').textContent = location.host;

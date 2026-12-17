@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const key = location.hash.slice(1);
 // ?toon=code|focus|timer|check|beurt|groepjes zet het bord vast op één onderdeel (handig per dia)
 const fixed = new URLSearchParams(location.search).get('toon') || 'auto';
-const joinBase = location.origin + location.pathname.replace(/bord\.html$/, '');
+const joinBase = location.origin + location.pathname.replace(/bord(\.html)?$/, '');
 let timer = null, lastKey = '', lastType = '', data = null, fails = 0;
 
 const clock = makeClock(t => {

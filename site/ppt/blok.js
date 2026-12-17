@@ -9,7 +9,7 @@ const ROOMS = 'hocusfocus.rooms';
 // Office.context bestaat pas na Office.onReady, dus steeds opnieuw kijken
 const inOffice = () => typeof Office !== 'undefined' && !!Office.context?.document;
 const params = new URLSearchParams(location.search);
-const site = location.origin + location.pathname.replace(/ppt\/blok\.html$/, '');
+const site = location.origin + location.pathname.replace(/ppt\/blok(\.html)?$/, '');
 
 let cfg = {};                 // instellingen van dit blok (staan in de presentatie)
 let rooms = store(ROOMS) || [];
