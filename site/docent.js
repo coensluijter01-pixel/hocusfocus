@@ -154,11 +154,15 @@ let fails = 0;
 async function refresh() {
   clearTimeout(timer);
   if (!room) return;
+  const cur = room;
   try {
-    state = await call('kf_teacher_state');
+    const r = await call('kf_teacher_state');
+    if (room !== cur) return;                        // ander lokaal geopend of verwijderd terwijl dit liep
+    state = r;
     fails = 0; offline(false);
     render();
   } catch (err) {
+    if (room !== cur) return;
     if (err.status === 403 || /geen toegang/.test(err.message)) {
       store(CURRENT, null);
       if (!room.token) {                             // lokaal uit het account
