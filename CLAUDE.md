@@ -1,11 +1,11 @@
 # HocusFocus
 
-Gratis hulpmiddel voor rust en focus in de digitale les, gemaakt voor gebruik in de eigen klas. Staat volledig los van Corrigo: eigen Supabase-organisatie, eigen Netlify-site, geen gedeelde code of data.
+Gratis hulpmiddel voor rust en focus in de digitale les, gemaakt voor gebruik in de eigen klas. Draait op het adres `hocusfocus.corrigo.school`, maar staat technisch los van Corrigo: eigen Supabase-organisatie, eigen Cloudflare-account (persoonlijk), geen gedeelde code of data.
 
 ## Werkafspraken
 - Alle tekst in de app is Nederlands, in gewone taal, in de stijl van Apple's Human Interface Guidelines: systeemlettertype (Inter als terugval), systeemkleuren, gegroepeerde lijsten, sheets, licht en donker. Geen "AI-slop" zoals modieuze lettertypen, harde blokschaduwen of emoji's als iconen.
 - Privacy (AVG) gaat voor: geen externe scripts of lettertypen, alleen voornamen van leerlingen, leerlingen worden na 12 uur gewist en lokalen na 120 dagen.
-- Wijzigingen bundelen: elke uitrol naar Netlify kost credits (300 gratis per maand).
+- Openbare repository: zet er nooit geheimen, namen van leerlingen of collega's, scholen of e-mailadressen in. Ook niet in commits.
 - Elke databasewijziging is een nieuwe migratie in `supabase/migrations/`, die veilig twee keer kan draaien (`if not exists`, `create or replace`).
 - Tabellen hebben RLS aan zonder policies. Alles loopt via `kf_*`-functies (`security definer`, `search_path = ''`). Docentacties controleren het docenttoken (alleen de sha256-hash wordt opgeslagen).
 
@@ -16,7 +16,9 @@ Gratis hulpmiddel voor rust en focus in de digitale les, gemaakt voor gebruik in
   - `bord.html` en `bord.js`: bordpagina, alleen lezen via een bordsleutel.
   - `ppt/`: PowerPoint-invoegtoepassing (proef).
   - `extensie.html`: uitleg over de extensie.
-  - `_headers`: CSP en de andere beveiligingsregels voor Netlify.
+  - `_headers`: CSP en de andere beveiligingsregels. Cloudflare voegt alle regels samen die op een pad passen. Zet dezelfde kop dus nooit in twee regels die op hetzelfde pad passen.
+  - `404.html`: zonder dit bestand geeft Cloudflare op elk onbekend adres de leerlingpagina.
+  - Cloudflare stuurt `/docent.html` door naar `/docent` (zonder `.html`). Code die het adres van de pagina gebruikt, moet met en zonder `.html` werken.
   - `vendor/`: Inter en de QR-bibliotheek, zelf gehost.
   - `config.js`: Supabase-adres en publishable key. Die mag openbaar zijn.
 - `extensie/`: Chrome/Edge-extensie (Manifest V3). Vergrendelt de browser als de docent dat aanzet. Voor productie moeten `http://localhost:8787` uit `manifest.json` en de `SITES` in `background.js` weg.
@@ -30,8 +32,10 @@ Gratis hulpmiddel voor rust en focus in de digitale les, gemaakt voor gebruik in
   - `csp_check`: beveiligingsregels.
 
 ## Live
-- Site: https://hocusfocus-klas.netlify.app (Netlify-site `hocusfocus-klas`, id `fe5e5a67-9ac2-469f-b117-c3c532822e82`).
-  - Uitrollen zonder build, vanuit de repository: `netlify deploy --prod --no-build --dir site --site fe5e5a67-9ac2-469f-b117-c3c532822e82`.
+- Site: https://hocusfocus.corrigo.school (Cloudflare Pages-project `hocusfocus`, ook op `hocusfocus.pages.dev`, gratis).
+  - Elke push naar `main` rolt automatisch uit (map `site/`, geen build).
+  - DNS: CNAME `hocusfocus` → `hocusfocus.pages.dev` in Vercel DNS (`corrigo.school` staat bij Vercel).
+  - Het oude adres https://hocusfocus-klas.netlify.app stuurt alles door (301, met pad en query). Daar staat alleen nog een `_redirects`. De Netlify-site kan weg zodra er geen oude links meer in omloop zijn.
 - Database: Supabase-project `ecgbocptsqldbskpsqrw` (Frankfurt, gratis plan, organisatie los van Corrigo).
   - De Supabase-koppeling van claude.ai heeft geen toegang tot deze organisatie. Migraties lopen via de Supabase CLI of de Management API (`POST /v1/projects/ecgbocptsqldbskpsqrw/database/query`) met het CLI-token.
 - Code: https://github.com/coensluijter01-pixel/hocusfocus.
@@ -44,6 +48,5 @@ Gratis hulpmiddel voor rust en focus in de digitale les, gemaakt voor gebruik in
 1. GitHub Actions:
    - de tests draaien bij elke push;
    - een geplande actie die elke drie dagen `kf_ping` aanroept, zodat het gratis Supabase-project niet pauzeert.
-2. Netlify koppelen aan de repository (map `site/`) in plaats van handmatig uitrollen.
-3. Docenten laten inloggen met Microsoft en Google via Supabase Auth, met de docentlinks als overgang. Entree volgt in fase 2.
-4. De extensie publiceren in Edge Add-ons en de Chrome Web Store (niet vermeld).
+2. Docenten laten inloggen met Microsoft en Google via Supabase Auth, met de docentlinks als overgang. Entree volgt in fase 2.
+3. De extensie publiceren in Edge Add-ons en de Chrome Web Store (niet vermeld).
