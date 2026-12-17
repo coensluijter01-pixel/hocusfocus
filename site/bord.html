@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bord | HocusFocus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f97ff'/%3E%3Cstop offset='1' stop-color='%230a5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7.2' fill='url(%23g)'/%3E%3Cpath d='M9 13v-2.5A1.5 1.5 0 0 1 10.5 9H13M19 9h2.5A1.5 1.5 0 0 1 23 10.5V13M23 19v2.5a1.5 1.5 0 0 1-1.5 1.5H19M13 23h-2.5A1.5 1.5 0 0 1 9 21.5V19' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="bord.css">
+<script src="vendor/qrcode.js" defer></script>
+</head>
+<body>
+<div class="bord" id="bord">
+  <header class="bhead">
+    <div class="app-icon"><i data-icon="focus"></i></div>
+    <span class="bname" id="bname">HocusFocus</span>
+    <span class="bspacer"></span>
+    <span class="bchip" id="btimer" hidden><i data-icon="timer"></i><span class="num" id="btimer-t"></span></span>
+    <span class="bchip" id="bqueue" hidden><i data-icon="hand"></i><span class="num" id="bqueue-n"></span></span>
+    <span class="bchip" id="bjoin"><span class="bhost" id="bhost"></span><b class="num" id="bcode"></b></span>
+  </header>
+  <main class="bmain" id="bmain" aria-live="polite"></main>
+</div>
+<script type="module" src="bord.js"></script>
+</body>
+</html>

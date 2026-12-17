@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HocusFocus-extensie</title>
+<link rel="icon" href="ppt/icon-32.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="extensie.css">
+</head>
+<body>
+<main class="doc">
+  <img class="doc-icon" src="ppt/icon-128.png" alt="" width="64" height="64">
+  <h1 class="large-title">HocusFocus-extensie</h1>
+  <p class="lead">Met de extensie voor Chrome en Edge kan je docent de browser vergrendelen tijdens de les. Dan werken alleen de websites van de les. Andere tabbladen gaan vanzelf dicht.</p>
+
+  <section class="section">
+    <h2 class="group-header">Voor leerlingen</h2>
+    <div class="group"><div class="cell"><span class="grow prose">Op een schoollaptop zet de ICT-afdeling de extensie meestal voor je klaar. Zie je in HocusFocus de melding dat de extensie niet actief is? Vraag het dan aan je docent.</span></div></div>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Wat de extensie wel en niet doet</h2>
+    <div class="group">
+      <div class="cell"><span class="no ok">✓</span><span class="grow prose">Alleen de HocusFocus-site en de websites uit de lesstand openen, plus de inlogpagina's van Microsoft, Google en Entree, zodat inloggen bij een methode werkt.</span></div>
+      <div class="cell"><span class="no ok">✓</span><span class="grow prose">Bij bevriezen alleen HocusFocus. Nieuwe tabbladen, instellingen en de extensiepagina worden doorgestuurd naar "Dit mag nu niet".</span></div>
+      <div class="cell"><span class="no ok">✓</span><span class="grow prose">Laat de docent zien of de extensie aan staat, hoe vaak iets is tegengehouden en welke websites. Is dat de inlogpagina van een methode, dan zet de docent hem met één klik op Toestaan.</span></div>
+      <div class="cell"><span class="no no-">✕</span><span class="grow prose">Kijkt niet mee, maakt geen schermafbeeldingen en bewaart geen browsegeschiedenis. Hij werkt alleen als je in een les zit en je docent de vergrendeling aanzet.</span></div>
+      <div class="cell"><span class="no no-">✕</span><span class="grow prose">Kan geen andere programma's of andere browsers blokkeren. Die ziet de docent wel als "weg".</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Na de les gaat de browser vanzelf open</h2>
+    <div class="group"><div class="cell"><span class="grow prose">De vergrendeling geldt alleen zolang de leerling echt in de les is. Klapt een leerling zijn laptop dicht zonder "Verlaat les", dan geeft HocusFocus na 10 minuten zonder activiteit de browser vrij. Heeft de extensie 15 minuten geen verbinding met HocusFocus, bijvoorbeeld thuis zonder schoolnetwerk, dan gaat de browser ook open. Doet een leerling daarna mee in een ander lokaal, dan neemt de extensie die les meteen over.</span></div></div>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Voor de ICT-afdeling: verplicht installeren</h2>
+    <div class="group steps">
+      <div class="cell"><span class="no">1</span><span class="grow prose">Een losse zip vraagt om de ontwikkelaarsmodus. Die is op beheerde laptops meestal uit, en met die modus kan een leerling de extensie ook weer uitzetten. Publiceer de extensie daarom als <b>niet vermeld</b> in de <b>Chrome Web Store</b> (eenmalige ontwikkelaarsbijdrage van 5 dollar) en in <b>Microsoft Edge Add-ons</b> (gratis). Upload daarvoor <code>hocusfocus-extensie.zip</code>.</span></div>
+      <div class="cell"><span class="no">2</span><span class="grow prose">Na goedkeuring krijgt de extensie een ID van 32 letters. Zet in het beleid <code>ExtensionInstallForcelist</code> de regel <code>&lt;ID&gt;;https://clients2.google.com/service/update2/crx</code> (Chrome) of <code>&lt;ID&gt;;https://edge.microsoft.com/extensionwebstorebase/v1/crx</code> (Edge). Dat kan via de Google Admin-console (Chromebooks), Intune of groepsbeleid (Windows). Leerlingen kunnen hem dan niet uitzetten.</span></div>
+      <div class="cell"><span class="no">3</span><span class="grow prose">Dicht de gaten die alleen met beleid te dichten zijn:<br>
+        • incognito: <code>IncognitoModeAvailability = 1</code> (Chrome) of <code>InPrivateModeAvailability = 1</code> (Edge). Extensies staan daar standaard uit;<br>
+        • gastprofiel: <code>BrowserGuestModeEnabled = false</code>;<br>
+        • eigen profielen toevoegen: <code>BrowserAddPersonEnabled = false</code>;<br>
+        • ontwikkelaarstools: <code>DeveloperToolsAvailability = 2</code>.</span></div>
+      <div class="cell"><span class="no">4</span><span class="grow prose">Een andere browser op dezelfde laptop (bijvoorbeeld Firefox) blokkeert de extensie niet. De docent ziet zo'n leerling dan wel als "weg" en met een oranje schildje.</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Eigen domeinnaam</h2>
+    <div class="group"><div class="cell"><span class="grow prose">De extensie werkt alleen op de adressen die erin staan, nu <code>hocusfocus-klas.netlify.app</code>. Komt er een eigen domeinnaam bij, zet die dan in <code>manifest.json</code> (<code>content_scripts.matches</code>) en in <code>SITES</code> in <code>background.js</code>, en publiceer een nieuwe versie. Laat het oude adres er ook in staan.</span></div></div>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Zelf uitproberen (docent)</h2>
+    <div class="group steps">
+      <div class="cell"><span class="no">1</span><span class="grow prose"><a href="hocusfocus-extensie.zip" download>Download hocusfocus-extensie.zip</a> en pak hem uit.</span></div>
+      <div class="cell"><span class="no">2</span><span class="grow prose">Open <code>chrome://extensions</code> of <code>edge://extensions</code> en zet <b>Ontwikkelaarsmodus</b> aan.</span></div>
+      <div class="cell"><span class="no">3</span><span class="grow prose">Klik <b>Uitgepakte extensie laden</b> en kies de uitgepakte map.</span></div>
+      <div class="cell"><span class="no">4</span><span class="grow prose">Doe mee als leerling met de code van je lokaal en zet in het docentenscherm <b>Vergrendel browsers</b> aan.</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

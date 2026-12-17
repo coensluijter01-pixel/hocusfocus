@@ -1,0 +1,34 @@
+# Beveiligingsregels voor Netlify. Elke regel geldt voor de paden eronder.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+
+# Leerling- en docentpagina: alleen eigen bestanden en de eigen database, en niet in een frame
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ecgbocptsqldbskpsqrw.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  X-Frame-Options: DENY
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ecgbocptsqldbskpsqrw.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  X-Frame-Options: DENY
+/docent.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ecgbocptsqldbskpsqrw.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  X-Frame-Options: DENY
+/docent
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ecgbocptsqldbskpsqrw.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  X-Frame-Options: DENY
+
+# Bord: mag in een dia (Web Viewer, HocusFocus-blok), verder even streng
+/bord.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ecgbocptsqldbskpsqrw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'
+  Cross-Origin-Opener-Policy: unsafe-none
+/bord
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ecgbocptsqldbskpsqrw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'
+  Cross-Origin-Opener-Policy: unsafe-none
+
+# PowerPoint-blok: draait binnen Office, laadt Office.js van Microsoft
+/ppt/*
+  Cross-Origin-Opener-Policy: unsafe-none

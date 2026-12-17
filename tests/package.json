@@ -1,0 +1,7 @@
+{
+  "name": "hocusfocus-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "server": "node server.mjs ../site" },
+  "dependencies": { "pg": "^8.13.0" }
+}

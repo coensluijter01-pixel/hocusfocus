@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HocusFocus voor PowerPoint</title>
+<link rel="icon" href="icon-32.png">
+<link rel="stylesheet" href="../app.css">
+<style>
+  main { width: min(680px, 100%); margin: 0 auto; padding: 56px 20px 80px; }
+  .app-icon { --s: 64px; }
+  h1 { margin-top: 20px; }
+  .lead { margin-top: 8px; color: var(--label-2); font-size: 19px; line-height: 1.4; }
+  .section { margin-top: 36px; }
+  .steps .cell { align-items: flex-start; --inset: 54px; }
+  .no { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: #fff; font: 600 14px/1 var(--font-rounded); }
+  .steps .grow { display: block; line-height: 1.45; }
+  code { font: 14px ui-monospace, Menlo, Consolas, monospace; background: var(--fill); padding: 1px 6px; border-radius: 5px; }
+  .btn-filled { width: auto; display: inline-flex; margin-top: 14px; }
+  .note { margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="app-icon" src="icon-128.png" alt="" width="64" height="64" style="border-radius:14px">
+  <h1 class="large-title">HocusFocus voor PowerPoint</h1>
+  <p class="lead">Zet een HocusFocus-blok op een dia. Tijdens het presenteren laat het de code, de timer, je snelle check of de beurtkiezer live zien, en met één klik start je ze vanaf de dia.</p>
+
+  <section class="section">
+    <h2 class="group-header">Installeren op Windows (eenmalig)</h2>
+    <div class="group steps">
+      <div class="cell"><span class="no">1</span><span class="grow">Download het installatiebestand en zet het in een nieuwe map, bijvoorbeeld <code>C:\HocusFocus</code>.<br><a class="btn-filled" href="manifest.xml" download="HocusFocus-manifest.xml">Download manifest.xml</a></span></div>
+      <div class="cell"><span class="no">2</span><span class="grow">Klik met rechts op de map, kies <b>Eigenschappen</b>, dan <b>Delen</b> en nog een keer <b>Delen</b>. Noteer het netwerkpad, bijvoorbeeld <code>\\MIJNLAPTOP\HocusFocus</code>.</span></div>
+      <div class="cell"><span class="no">3</span><span class="grow">Open PowerPoint en ga naar <b>Bestand</b>, <b>Opties</b>, <b>Vertrouwenscentrum</b>, <b>Instellingen voor het Vertrouwenscentrum</b>, <b>Vertrouwde invoegtoepassingscatalogi</b>.</span></div>
+      <div class="cell"><span class="no">4</span><span class="grow">Plak het netwerkpad bij <b>Catalogus-URL</b>, klik <b>Catalogus toevoegen</b>, zet een vinkje bij <b>Weergeven in menu</b> en klik <b>OK</b>. Start PowerPoint opnieuw.</span></div>
+    </div>
+    <p class="group-footer note">Werkt dit niet op je schoollaptop, dan blokkeert de ICT-afdeling het waarschijnlijk. Zij kunnen HocusFocus ook voor de hele school klaarzetten via het Microsoft 365-beheercentrum met hetzelfde bestand.</p>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Een blok op een dia zetten</h2>
+    <div class="group steps">
+      <div class="cell"><span class="no">1</span><span class="grow">Ga naar <b>Invoegen</b>, <b>Mijn invoegtoepassingen</b>, tabblad <b>Gedeelde map</b>, en kies <b>HocusFocus</b>.</span></div>
+      <div class="cell"><span class="no">2</span><span class="grow">De eerste keer plak je je docentlink. Die vind je in het docentenscherm onder ⋯ en dan Kopieer docentlink. Hij blijft op je eigen computer en gaat niet mee in de presentatie.</span></div>
+      <div class="cell"><span class="no">3</span><span class="grow">Kies wat het blok doet: alleen het bord laten zien, een timer starten, een snelle check, een leerling kiezen, een lesstand aanzetten, bevriezen of groepjes maken. Klik <b>Bewaar</b>.</span></div>
+      <div class="cell"><span class="no">4</span><span class="grow">Tijdens het presenteren zie je het bord live, met rechtsonder een startknop. Na het klikken op de knop klik je één keer naast het blok, zodat PowerPoint weer naar de volgende dia kan.</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="group-header">Vanzelf starten bij een dia (proef)</h2>
+    <div class="group"><div class="cell"><span class="grow" style="display:block;line-height:1.45">PowerPoint vertelt invoegtoepassingen officieel niet welke dia er te zien is. Het blok probeert het toch, maar start alleen vanzelf als het zeker weet dat zijn eigen dia in beeld is. Weet het dat niet, dan blijft de startknop staan. Zo start een timer op dia 7 nooit al bij dia 1.</span></div></div>
+    <p class="group-footer">Testen: zet <b>Start vanzelf bij deze dia</b> aan en klik drie keer snel op het blauwe icoon in het blok. Dan verschijnt tijdens het presenteren onderin een regel met wat PowerPoint doorgeeft. Een schermafbeelding daarvan helpt om het te verbeteren.</p>
+  </section>
+</main>
+</body>
+</html>

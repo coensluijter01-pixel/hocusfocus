@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>HocusFocus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f97ff'/%3E%3Cstop offset='1' stop-color='%230a5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7.2' fill='url(%23g)'/%3E%3Cpath d='M9 13v-2.5A1.5 1.5 0 0 1 10.5 9H13M19 9h2.5A1.5 1.5 0 0 1 23 10.5V13M23 19v2.5a1.5 1.5 0 0 1-1.5 1.5H19M13 23h-2.5A1.5 1.5 0 0 1 9 21.5V19' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="student.css">
+</head>
+<body>
+
+<!-- Meedoen -->
+<main class="join" id="join" hidden>
+  <div class="join-inner">
+    <div class="app-icon" style="--s:76px"><i data-icon="focus"></i></div>
+    <h1 class="large-title">Doe mee met de les</h1>
+    <p class="secondary join-sub">Vul de code in die op het bord staat.</p>
+
+    <form id="join-form" novalidate>
+      <div class="group">
+        <label class="cell"><span class="lbl">Code</span>
+          <input type="text" id="code" class="code-field" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" required>
+        </label>
+        <label class="cell"><span class="lbl">Naam</span>
+          <input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="Je voornaam" required>
+        </label>
+      </div>
+      <p class="group-footer">Je docent ziet je naam en of je bij de les bent. Na de les wordt je naam gewist.</p>
+      <p class="join-error" id="join-error" role="alert"></p>
+      <button class="btn-filled" type="submit" id="join-btn">Meedoen</button>
+    </form>
+
+    <p class="footnote join-foot">Ben je docent? <a href="docent.html">Open het docentenscherm</a></p>
+  </div>
+</main>
+
+<!-- In de les -->
+<div id="lesson" hidden>
+  <header class="toolbar">
+    <div class="app-icon" style="--s:28px"><i data-icon="focus"></i></div>
+    <span class="title" id="room-name">HocusFocus</span>
+    <span class="spacer"></span>
+    <span class="locked" id="locked" hidden title="Je browser is vergrendeld voor deze les"><i data-icon="lock"></i>Vergrendeld</span>
+    <span class="me subhead secondary" id="me"></span>
+    <button class="btn-plain" id="leave" type="button">Verlaat les</button>
+  </header>
+  <main class="stage">
+    <div id="extras" aria-live="polite"></div>
+    <div id="stage"></div>
+  </main>
+  <footer class="dock" aria-label="Laat je docent iets weten">
+    <div class="dock-inner">
+      <div class="lights" role="group" aria-label="Hoe gaat het?">
+        <button type="button" data-signal="groen" aria-pressed="false"><span class="lamp groen"></span>Snap het</button>
+        <button type="button" data-signal="oranje" aria-pressed="false"><span class="lamp oranje"></span>Twijfel</button>
+        <button type="button" data-signal="rood" aria-pressed="false"><span class="lamp rood"></span>Hulp</button>
+      </div>
+      <button type="button" class="ask" id="ask" aria-pressed="false"><i data-icon="hand"></i><span id="ask-label">Stel een vraag</span></button>
+    </div>
+  </footer>
+</div>
+
+<!-- Bevroren -->
+<div class="freeze" id="freeze" hidden role="alertdialog" aria-labelledby="freeze-title" aria-describedby="freeze-sub">
+  <div class="freeze-inner">
+    <div class="freeze-glyph"><i data-icon="eye"></i></div>
+    <h1 id="freeze-title">Kijk even naar voren</h1>
+    <p id="freeze-sub">Je docent wil even je aandacht.</p>
+  </div>
+</div>
+
+<script type="module" src="student.js"></script>
+</body>
+</html>

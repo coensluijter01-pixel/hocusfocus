@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HocusFocus voor PowerPoint</title>
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="blok.css">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+
+<!-- Bewerken: instellen wat dit blok doet -->
+<main class="setup" id="setup" hidden>
+  <header class="setup-head">
+    <div class="app-icon"><i data-icon="focus"></i></div>
+    <div class="grow"><h1>HocusFocus-blok</h1><p class="footnote" id="setup-sub">Kies wat er gebeurt als je deze dia laat zien.</p></div>
+  </header>
+
+  <!-- Koppelen -->
+  <section class="section" id="link-section" hidden>
+    <h2 class="group-header">Koppel je lokaal</h2>
+    <div class="group">
+      <label class="cell"><input type="text" id="teacher-link" placeholder="Plak hier je docentlink" aria-label="Docentlink" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p class="group-footer">Kopieer hem in het docentenscherm via ⋯ en dan Kopieer docentlink. Hij wordt alleen op deze computer bewaard, niet in de presentatie.</p>
+    <button class="btn-filled small" type="button" id="link-btn">Koppel</button>
+  </section>
+
+  <form id="setup-form" novalidate hidden>
+    <section class="section">
+      <h2 class="group-header">Lokaal</h2>
+      <div class="group">
+        <label class="cell"><span class="lbl">Lokaal</span><select id="room"></select></label>
+      </div>
+      <p class="group-footer"><button class="btn-plain small-link" type="button" id="add-room">Ander lokaal koppelen</button></p>
+    </section>
+
+    <section class="section">
+      <h2 class="group-header">Actie</h2>
+      <div class="group">
+        <label class="cell"><span class="lbl">Doe dit</span>
+          <select id="action">
+            <option value="board">Alleen het bord laten zien</option>
+            <option value="timer">Start een timer</option>
+            <option value="poll">Start een snelle check</option>
+            <option value="pick">Kies een leerling</option>
+            <option value="focus">Focus op een website</option>
+            <option value="mode">Zet een lesstand aan</option>
+            <option value="freeze">Bevries de schermen</option>
+            <option value="unfreeze">Geef de schermen vrij</option>
+            <option value="groups">Maak groepjes</option>
+          </select>
+        </label>
+        <!-- details per actie -->
+        <label class="cell opt" data-for="board"><span class="lbl">Laat zien</span>
+          <select id="view">
+            <option value="auto">Wat er nu speelt</option>
+            <option value="code">Code en QR om mee te doen</option>
+            <option value="focus">Focus-website</option>
+            <option value="timer">Timer</option>
+            <option value="check">Snelle check</option>
+            <option value="beurt">Wie er aan de beurt is</option>
+            <option value="groepjes">Groepjes</option>
+          </select>
+        </label>
+        <label class="cell opt" data-for="timer"><span class="lbl">Minuten</span><input type="number" id="minutes" min="1" max="90" value="10" inputmode="numeric"></label>
+        <label class="cell opt" data-for="timer"><span class="lbl">Waarvoor</span><input type="text" id="tlabel" maxlength="60" placeholder="Bijvoorbeeld zelfstandig werken"></label>
+        <label class="cell opt" data-for="poll"><span class="lbl">Soort</span>
+          <select id="pkind"><option value="choice">Meerkeuze A, B, C, D</option><option value="scale">Duimschaal 1 tot 5</option><option value="text">Open vraag</option></select>
+        </label>
+        <label class="cell opt" data-for="poll"><span class="lbl">Vraag</span><input type="text" id="pq" maxlength="200" placeholder="Mag leeg, staat al op je dia"></label>
+        <label class="cell opt" data-for="poll" id="popts-cell"><span class="lbl">Antwoorden</span><input type="text" id="popts" maxlength="300" placeholder="Leeg is A, B, C, D. Anders: 7; 12; 34"></label>
+        <label class="cell opt" data-for="focus"><span class="lbl">Adres</span><input type="text" id="furl" inputmode="url" placeholder="www.voorbeeld.nl" spellcheck="false"></label>
+        <label class="cell opt" data-for="focus"><span class="lbl">Naam</span><input type="text" id="ftitle" maxlength="60" placeholder="Optioneel"></label>
+        <label class="cell opt" data-for="mode"><span class="lbl">Lesstand</span><select id="mode"></select></label>
+        <label class="cell opt" data-for="freeze"><span class="lbl">Bericht</span><input type="text" id="fmsg" maxlength="140" placeholder="Optioneel"></label>
+        <label class="cell opt" data-for="groups"><span class="lbl">Per groepje</span>
+          <select id="gsize"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="section" id="auto-section">
+      <div class="group">
+        <label class="cell"><span class="grow">Start vanzelf bij deze dia</span><span class="switch"><input type="checkbox" id="auto" role="switch"><span></span></span></label>
+      </div>
+      <p class="group-footer">Proefversie. Werkt het niet op jouw computer, dan verschijnt er tijdens het presenteren een startknop.</p>
+    </section>
+
+    <div class="setup-actions">
+      <span class="footnote" id="saved" role="status"></span>
+      <button class="btn-filled small" type="submit">Bewaar</button>
+    </div>
+  </form>
+</main>
+
+<!-- Presenteren -->
+<div class="present" id="present" hidden>
+  <iframe id="board" title="HocusFocus-bord"></iframe>
+  <button class="go" id="go" type="button" hidden><i data-icon="play"></i><span id="go-label">Start</span></button>
+  <div class="done" id="done" role="status" hidden><i data-icon="check"></i><span id="done-label"></span></div>
+  <pre class="debug" id="debug" hidden></pre>
+</div>
+
+<script type="module" src="blok.js"></script>
+</body>
+</html>

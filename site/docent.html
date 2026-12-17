@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Docent | HocusFocus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f97ff'/%3E%3Cstop offset='1' stop-color='%230a5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7.2' fill='url(%23g)'/%3E%3Cpath d='M9 13v-2.5A1.5 1.5 0 0 1 10.5 9H13M19 9h2.5A1.5 1.5 0 0 1 23 10.5V13M23 19v2.5a1.5 1.5 0 0 1-1.5 1.5H19M13 23h-2.5A1.5 1.5 0 0 1 9 21.5V19' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="docent.css">
+<script src="vendor/qrcode.js" defer></script>
+</head>
+<body>
+
+<!-- Lokalen -->
+<main class="rooms-screen" id="start" hidden>
+  <div class="rooms-inner">
+    <div class="app-icon" style="--s:64px"><i data-icon="focus"></i></div>
+    <h1 class="large-title">Lokalen</h1>
+    <p class="secondary rooms-sub">Elk lokaal heeft een vaste code. Leerlingen gebruiken die elke les opnieuw.</p>
+
+    <section class="section" id="rooms-section">
+      <div class="group" id="rooms"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="group-header">Nieuw lokaal</h2>
+      <form id="new-room" novalidate>
+        <div class="group">
+          <label class="cell"><input type="text" id="new-room-name" maxlength="40" placeholder="Naam, bijvoorbeeld 2D of lokaal 104" aria-label="Naam van het nieuwe lokaal"></label>
+        </div>
+        <p class="group-footer error" id="start-error" role="alert"></p>
+        <button class="btn-filled" type="submit">Maak lokaal</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<!-- Dashboard -->
+<div id="dash" hidden>
+  <header class="toolbar">
+    <button class="btn-icon" id="to-rooms" type="button" aria-label="Naar je lokalen" title="Lokalen"><i data-icon="rooms"></i></button>
+    <input class="title room-name" id="room-name" aria-label="Naam van het lokaal" maxlength="40">
+    <span class="spacer"></span>
+    <button class="btn-tinted" id="show-code" type="button" title="Toon de code groot op het bord"><i data-icon="qr"></i><span class="code-label num" id="code"></span></button>
+    <button class="btn-tinted share" id="share-student" type="button" title="Deel de link waarmee leerlingen meedoen"><i data-icon="share"></i><span>Leerlinglink</span></button>
+    <div class="menu-anchor">
+      <button class="btn-icon" id="more" type="button" aria-label="Meer" aria-haspopup="menu" aria-expanded="false"><i data-icon="more"></i></button>
+      <div class="menu" id="more-menu" role="menu" hidden>
+        <button type="button" role="menuitem" id="open-board">Bordpagina en PowerPoint<i data-icon="display"></i></button>
+        <button type="button" role="menuitem" id="copy-teacher">Kopieer docentlink<i data-icon="copy"></i></button>
+        <button type="button" role="menuitem" id="new-lesson">Nieuwe les (alles wissen)<i data-icon="people"></i></button>
+        <hr>
+        <button type="button" role="menuitem" class="destructive" id="delete-room">Verwijder lokaal<i data-icon="trash"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="split">
+    <aside class="sidebar" aria-label="Bediening">
+      <section class="section">
+        <h2 class="group-header">Lesstand</h2>
+        <div class="group" id="modes" role="radiogroup" aria-label="Lesstand"></div>
+        <p class="group-footer">Leerlingen zien direct de opdracht en websites van de lesstand met een vinkje.</p>
+      </section>
+
+      <section class="section">
+        <h2 class="group-header">Gereedschap</h2>
+        <div class="group tools">
+          <button class="cell" type="button" id="tool-timer"><span class="tile" style="background:var(--orange)"><i data-icon="timer"></i></span><span class="grow">Timer</span><span class="detail num" id="tool-timer-detail"></span><i data-icon="chevron" class="chev"></i></button>
+          <button class="cell" type="button" id="tool-poll"><span class="tile" style="background:var(--green)"><i data-icon="chart"></i></span><span class="grow">Snelle check</span><span class="detail num" id="tool-poll-detail"></span><i data-icon="chevron" class="chev"></i></button>
+          <button class="cell" type="button" id="tool-focus"><span class="tile" style="background:var(--indigo)"><i data-icon="target"></i></span><span class="grow">Focus op website</span><span class="detail" id="tool-focus-detail"></span><i data-icon="chevron" class="chev"></i></button>
+          <button class="cell" type="button" id="tool-pick"><span class="tile" style="background:var(--blue)"><i data-icon="dice"></i></span><span class="grow">Kies een leerling</span></button>
+          <button class="cell" type="button" id="tool-groups"><span class="tile" style="background:var(--teal)"><i data-icon="groups"></i></span><span class="grow">Groepjes</span><span class="detail" id="tool-groups-detail"></span><i data-icon="chevron" class="chev"></i></button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="group-header">Aandacht</h2>
+        <div class="group">
+          <label class="cell">
+            <span class="tile" style="background:var(--indigo)"><i data-icon="eye"></i></span>
+            <span class="grow">Bevries schermen</span>
+            <span class="switch"><input type="checkbox" id="freeze-toggle" role="switch"><span></span></span>
+          </label>
+          <label class="cell" style="--inset:57px">
+            <span class="tile-spacer"></span>
+            <input type="text" id="freeze-msg" maxlength="140" placeholder="Bericht (optioneel)" aria-label="Bericht bij bevriezen">
+          </label>
+        </div>
+        <p class="group-footer">Leerlingen zien dan alleen: kijk even naar voren.</p>
+        <div class="group" style="margin-top:16px">
+          <label class="cell">
+            <span class="tile" style="background:var(--blue)"><i data-icon="shield"></i></span>
+            <span class="grow">Vergrendel browsers</span>
+            <span class="switch"><input type="checkbox" id="lock-toggle" role="switch"><span></span></span>
+          </label>
+          <label class="cell">
+            <span class="tile" style="background:var(--gray)"><i data-icon="lock"></i></span>
+            <span class="grow">Lokaal op slot</span>
+            <span class="switch"><input type="checkbox" id="joinlock-toggle" role="switch"><span></span></span>
+          </label>
+        </div>
+        <p class="group-footer" id="lock-footer">Vergrendelen werkt bij leerlingen met de HocusFocus-extensie voor Chrome of Edge. Op slot: niemand kan er nog bij met de code.</p>
+        <div class="group" style="margin-top:16px">
+          <label class="cell">
+            <span class="tile" style="background:var(--red)"><i data-icon="bell"></i></span>
+            <span class="grow">Melding bij wegklikken</span>
+            <span class="switch"><input type="checkbox" id="alert-toggle" role="switch" checked><span></span></span>
+          </label>
+          <label class="cell" style="--inset:57px">
+            <span class="tile-spacer"></span>
+            <span class="grow">Met geluid</span>
+            <span class="switch"><input type="checkbox" id="sound-toggle" role="switch"><span></span></span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <main class="content">
+      <div class="frozen-banner" id="frozen-banner" hidden>
+        <span class="tile" style="background:var(--indigo)"><i data-icon="eye"></i></span>
+        <span class="grow"><b>Schermen bevroren</b><span class="subhead secondary">Leerlingen kijken naar voren.</span></span>
+        <button class="btn-tinted" id="unfreeze" type="button">Geef vrij</button>
+      </div>
+
+      <div class="live" id="live"></div>
+
+      <section class="queue" id="queue" hidden>
+        <div class="queue-head">
+          <h2 class="title-3">Hulpvragen</h2>
+          <button class="btn-plain" type="button" id="queue-clear">Wis alles</button>
+        </div>
+        <div class="group" id="queue-list"></div>
+      </section>
+
+      <div class="content-head">
+        <div>
+          <h1 class="large-title">Klas</h1>
+          <p class="subhead secondary num" id="summary"></p>
+        </div>
+        <div class="segmented" id="filter" role="group" aria-label="Filter">
+          <button type="button" data-f="all" aria-pressed="true">Iedereen</button>
+          <button type="button" data-f="away" aria-pressed="false">Aandacht nodig</button>
+        </div>
+      </div>
+      <div class="signals" id="signals" hidden></div>
+
+      <div id="desks"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Lesstand bewerken -->
+<dialog class="sheet" id="mode-dlg" aria-labelledby="mode-dlg-title">
+  <form id="mode-form" method="dialog" novalidate style="display:contents">
+    <div class="sheet-bar">
+      <button class="btn-plain" type="button" data-close>Annuleer</button>
+      <span class="title" id="mode-dlg-title">Lesstand</span>
+      <button class="btn-plain bold" type="submit" id="m-save">Bewaar</button>
+    </div>
+    <div class="sheet-body">
+      <section class="section">
+        <div class="group">
+          <label class="cell"><input type="text" id="m-name" maxlength="40" placeholder="Naam, bijvoorbeeld Kahoot" aria-label="Naam van de lesstand"></label>
+        </div>
+      </section>
+      <section class="section">
+        <h2 class="group-header">Opdracht</h2>
+        <div class="group">
+          <label class="cell"><textarea id="m-instruction" maxlength="500" placeholder="Maak opdracht 4 tot en met 12 van paragraaf 3.2" aria-label="Opdracht"></textarea></label>
+        </div>
+        <p class="group-footer">Staat groot op het scherm van de leerlingen.</p>
+      </section>
+      <section class="section">
+        <h2 class="group-header">Websites</h2>
+        <div class="group" id="m-links-group">
+          <div id="m-links" style="display:contents"></div>
+          <button class="cell tint" type="button" id="m-add-link" style="--inset:52px"><i data-icon="plusfill" class="add-glyph"></i>Voeg website toe</button>
+        </div>
+        <p class="group-footer">Leerlingen krijgen een knop naar elke website.</p>
+      </section>
+      <section class="section" id="m-copy-section" hidden>
+        <h2 class="group-header">Ook gebruiken in</h2>
+        <div class="group" id="m-copy"></div>
+        <p class="group-footer">Maakt een kopie in dat lokaal. Latere wijzigingen gaan niet vanzelf mee.</p>
+      </section>
+      <section class="section" id="m-import-section" hidden>
+        <h2 class="group-header">Of haal er een uit je andere lokalen</h2>
+        <div class="group" id="m-import"></div>
+      </section>
+      <section class="section" id="m-delete-section">
+        <div class="group"><button class="cell destructive" type="button" id="m-delete">Verwijder lesstand</button></div>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<!-- Timer -->
+<dialog class="sheet" id="timer-dlg" aria-labelledby="timer-dlg-title">
+  <form id="timer-form" novalidate style="display:contents">
+    <div class="sheet-bar">
+      <button class="btn-plain" type="button" data-close>Annuleer</button>
+      <span class="title" id="timer-dlg-title">Timer</span>
+      <button class="btn-plain bold" type="submit">Start</button>
+    </div>
+    <div class="sheet-body">
+      <div class="presets" id="timer-presets" role="group" aria-label="Snelkeuze">
+        <button type="button" data-min="1">1 min</button><button type="button" data-min="3">3 min</button>
+        <button type="button" data-min="5">5 min</button><button type="button" data-min="10">10 min</button>
+        <button type="button" data-min="15">15 min</button><button type="button" data-min="20">20 min</button>
+      </div>
+      <section class="section">
+        <div class="group">
+          <label class="cell"><span class="lbl">Minuten</span><input type="number" id="timer-min" min="1" max="90" step="1" value="10" inputmode="numeric"></label>
+          <label class="cell"><span class="lbl">Waarvoor</span><input type="text" id="timer-label" maxlength="60" placeholder="Bijvoorbeeld zelfstandig werken"></label>
+        </div>
+        <p class="group-footer">Leerlingen zien de tijd aftellen op hun scherm en op het bord.</p>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<!-- Snelle check -->
+<dialog class="sheet" id="poll-dlg" aria-labelledby="poll-dlg-title">
+  <form id="poll-form" novalidate style="display:contents">
+    <div class="sheet-bar">
+      <button class="btn-plain" type="button" data-close>Annuleer</button>
+      <span class="title" id="poll-dlg-title">Snelle check</span>
+      <button class="btn-plain bold" type="submit">Start</button>
+    </div>
+    <div class="sheet-body">
+      <div class="segmented full" id="poll-kind" role="group" aria-label="Soort vraag">
+        <button type="button" data-k="choice" aria-pressed="true">Meerkeuze</button>
+        <button type="button" data-k="scale" aria-pressed="false">Duimschaal</button>
+        <button type="button" data-k="text" aria-pressed="false">Open vraag</button>
+      </div>
+      <section class="section">
+        <h2 class="group-header">Vraag</h2>
+        <div class="group">
+          <label class="cell"><input type="text" id="poll-q" maxlength="200" placeholder="Wat is de uitkomst van 3 × 4?" aria-label="Vraag"></label>
+        </div>
+        <p class="group-footer" id="poll-q-hint">Mag leeg blijven als de vraag al op je dia staat.</p>
+      </section>
+      <section class="section" id="poll-options-section">
+        <h2 class="group-header">Antwoorden</h2>
+        <div class="group" id="poll-options">
+          <label class="cell"><span class="opt-letter">A</span><input type="text" maxlength="80" placeholder="Antwoord A"></label>
+          <label class="cell"><span class="opt-letter">B</span><input type="text" maxlength="80" placeholder="Antwoord B"></label>
+          <label class="cell"><span class="opt-letter">C</span><input type="text" maxlength="80" placeholder="Antwoord C (optioneel)"></label>
+          <label class="cell"><span class="opt-letter">D</span><input type="text" maxlength="80" placeholder="Antwoord D (optioneel)"></label>
+        </div>
+        <p class="group-footer">Laat de antwoorden leeg om alleen A, B, C en D te gebruiken.</p>
+      </section>
+      <section class="section" id="poll-scale-section" hidden>
+        <div class="scale-preview" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <p class="group-footer">Leerlingen kiezen van 1 (snap er niks van) tot 5 (kan het uitleggen).</p>
+      </section>
+      <section class="section">
+        <h2 class="group-header">Snel kiezen</h2>
+        <div class="group" id="poll-templates">
+          <button class="cell" type="button" data-t="scale|Hoe goed snap je dit?"><span class="grow">Hoe goed snap je dit?</span><span class="detail">Duimschaal</span></button>
+          <button class="cell" type="button" data-t="text|Wat vond je het lastigst?"><span class="grow">Wat vond je het lastigst?</span><span class="detail">Open vraag</span></button>
+          <button class="cell" type="button" data-t="choice|Klaar met de opdracht?|Ja|Bijna|Nee"><span class="grow">Klaar met de opdracht?</span><span class="detail">Ja, bijna, nee</span></button>
+        </div>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<!-- Focus -->
+<dialog class="sheet" id="focus-dlg" aria-labelledby="focus-dlg-title">
+  <form id="focus-form" novalidate style="display:contents">
+    <div class="sheet-bar">
+      <button class="btn-plain" type="button" data-close>Annuleer</button>
+      <span class="title" id="focus-dlg-title">Focus op website</span>
+      <button class="btn-plain bold" type="submit">Start</button>
+    </div>
+    <div class="sheet-body">
+      <p class="sheet-lead">Iedereen krijgt bovenaan het scherm één grote knop naar deze website. Jij ziet wie hem geopend heeft.</p>
+      <section class="section" id="focus-quick-section" hidden>
+        <h2 class="group-header">Uit de actieve lesstand</h2>
+        <div class="group" id="focus-quick"></div>
+      </section>
+      <section class="section">
+        <h2 class="group-header">Andere website</h2>
+        <div class="group">
+          <label class="cell"><span class="lbl">Adres</span><input type="text" id="focus-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="www.voorbeeld.nl"></label>
+          <label class="cell"><span class="lbl">Naam</span><input type="text" id="focus-title" maxlength="60" placeholder="Optioneel"></label>
+        </div>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<!-- Groepjes -->
+<dialog class="sheet" id="groups-dlg" aria-labelledby="groups-dlg-title">
+  <form id="groups-form" novalidate style="display:contents">
+    <div class="sheet-bar">
+      <button class="btn-plain" type="button" data-close>Annuleer</button>
+      <span class="title" id="groups-dlg-title">Groepjes</span>
+      <button class="btn-plain bold" type="submit">Maak</button>
+    </div>
+    <div class="sheet-body">
+      <section class="section">
+        <h2 class="group-header">Leerlingen per groepje</h2>
+        <div class="segmented full" id="groups-size" role="group" aria-label="Groepsgrootte">
+          <button type="button" data-s="2" aria-pressed="false">2</button>
+          <button type="button" data-s="3" aria-pressed="true">3</button>
+          <button type="button" data-s="4" aria-pressed="false">4</button>
+          <button type="button" data-s="5" aria-pressed="false">5</button>
+          <button type="button" data-s="6" aria-pressed="false">6</button>
+        </div>
+        <p class="group-footer" id="groups-hint"></p>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bordpagina -->
+<dialog class="sheet" id="board-dlg" aria-labelledby="board-dlg-title">
+  <div class="sheet-bar">
+    <span></span>
+    <span class="title" id="board-dlg-title">Bordpagina</span>
+    <button class="btn-plain bold" type="button" data-close>Gereed</button>
+  </div>
+  <div class="sheet-body">
+    <p class="sheet-lead">Zet deze pagina op het digibord of op een dia. Hij laat de code, de timer, de uitslag van je snelle check, wie er aan de beurt is en de groepjes zien. De pagina kan alleen kijken, niets aanpassen.</p>
+    <section class="section">
+      <div class="group">
+        <div class="cell"><span class="grow board-url num" id="board-url">Laden</span></div>
+        <button class="cell tint" type="button" id="board-copy"><i data-icon="copy" class="cell-glyph"></i>Kopieer link</button>
+        <a class="cell tint" id="board-open" target="_blank" rel="noopener"><i data-icon="display" class="cell-glyph"></i>Open bord in nieuw venster</a>
+      </div>
+    </section>
+    <section class="section">
+      <h2 class="group-header">In PowerPoint</h2>
+      <div class="group steps">
+        <div class="cell"><span class="step-no">1</span><span class="grow">Kies in PowerPoint <b>Invoegen</b>, dan <b>Invoegtoepassingen ophalen</b>, en zoek <b>Web Viewer</b>.</span></div>
+        <div class="cell"><span class="step-no">2</span><span class="grow">Zet Web Viewer op een dia en plak de link van hierboven.</span></div>
+        <div class="cell"><span class="step-no">3</span><span class="grow">Tijdens het presenteren loopt het bord live mee.</span></div>
+      </div>
+      <p class="group-footer">Wil je dat een dia zelf iets start, zoals een timer of een snelle check? Gebruik dan de <a href="ppt/hulp.html" target="_blank" rel="noopener">HocusFocus-invoegtoepassing</a> (proefversie).</p>
+    </section>
+    <section class="section">
+      <div class="group"><button class="cell destructive" type="button" id="board-reset">Maak nieuwe link</button></div>
+      <p class="group-footer">De oude link werkt dan niet meer. Handig als hij ergens terecht is gekomen waar hij niet hoort.</p>
+    </section>
+  </div>
+</dialog>
+
+<!-- Code op het bord -->
+<div class="board" id="bigcode" hidden role="dialog" aria-label="Code om mee te doen">
+  <button class="btn-plain bold board-done" id="bigcode-close" type="button">Gereed</button>
+  <div class="board-inner">
+    <p class="board-how">Ga naar <b id="big-host"></b> en vul deze code in</p>
+    <div class="board-code num" id="big-code"></div>
+    <div class="board-qr-wrap">
+      <div class="board-qr" id="big-qr"></div>
+      <p class="footnote">Of scan met je camera</p>
+      <p class="board-link num" id="big-link"></p>
+      <button class="btn-tinted share" id="big-share" type="button"><i data-icon="share"></i>Kopieer leerlinglink</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="docent.js"></script>
+</body>
+</html>

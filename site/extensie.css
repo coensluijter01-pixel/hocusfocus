@@ -1,0 +1,11 @@
+.doc { width: min(680px, 100%); margin: 0 auto; padding: 56px 20px 80px; }
+.doc-icon { border-radius: 14px; }
+.doc .large-title { margin-top: 20px; }
+.doc .lead { margin-top: 8px; color: var(--label-2); font-size: 19px; line-height: 1.4; }
+.doc .section { margin-top: 36px; }
+.doc .cell { align-items: flex-start; --inset: 54px; }
+.doc .prose { display: block; line-height: 1.45; }
+.doc .no { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: #fff; font: 600 14px/1 var(--font-rounded); }
+.doc .no.ok { background: var(--green); }
+.doc .no.no- { background: var(--gray); }
+.doc code { font: 14px ui-monospace, Menlo, Consolas, monospace; background: var(--fill); padding: 1px 6px; border-radius: 5px; }
